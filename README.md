@@ -71,3 +71,8 @@ leave-one-bot-family-out: train without one bot type and test on it.
 
 LightGBM is perfect in-distribution but collapses on bot types it hasn't seen, so we ship the logistic model.
 Phone taps have no pointer path, so for touch sessions the two pointer features are imputed with typical human values.
+
+## Kaggle notebook
+`notebooks/pawfund_models.ipynb` (source: `notebooks/pawfund_models.py`) trains and validates every model end to end and
+exports the app's model files. The exported `adoption.json`, `campaign.json`, `bot_detector.json`, `photo_calibration.json`
+and `photo_appeal_fp16.onnx` are byte-identical to the ones in `web/models/`.
