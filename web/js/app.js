@@ -202,7 +202,13 @@ function askLadder(need, o) {
 async function onBuild(e) {
   e.preventDefault();
   const o = readForm(), err = validate(o);
-  $('#formError').textContent = err; if (err) return;
+  $('#formError').textContent = err;
+  if (err) { if (!o.name) $('input[name=name]').focus(); return; }
+  const btn = $('#buildBtn'); btn.disabled = true; btn.textContent = 'Building...';
+  try { await build(o); } catch (e) { console.error(e); $('#formError').textContent = 'Something went wrong building the campaign. Please try again.'; }
+  finally { btn.disabled = false; btn.textContent = 'Build campaign'; }
+}
+async function build(o) {
   const wait = await adoptionWait(o);
   const need = careItems(o, wait.days);
   const text = appealText(o, need, need.weeks);
@@ -210,6 +216,7 @@ async function onBuild(e) {
   const ladder = askLadder(need, o);
   const labels = ['Same day', '1-7 days', '8-30 days', '31-90 days', '100+ days'];
   $('#results').hidden = false;
+  requestAnimationFrame(() => $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   $('#insights').innerHTML = `
     <div class="stat"><b>${Math.round(wait.days)} days</b><span>expected time in care before adoption</span></div>
     <div class="bars">${wait.p.map((v, i) => `<div><span>${labels[i]}</span><i style="width:${(v * 100).toFixed(0)}%"></i><em>${(v * 100).toFixed(0)}%</em></div>`).join('')}</div>
