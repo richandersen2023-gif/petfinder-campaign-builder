@@ -28,7 +28,12 @@ let session = null;
 async function photoSession() {
   if (!session) {
     ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('../vendor/', import.meta.url).href;
-    session = await ort.InferenceSession.create('models/photo_appeal_fp16.onnx', { executionProviders: ['wasm'] });
+    // Normal hosting serves the .onnx file; hosts that can't serve .onnx get a base64 .js copy (built by tools/build_b64.py).
+    let bytes;
+    const r = await fetch('models/photo_appeal_fp16.onnx').catch(() => null);
+    if (r && r.ok) bytes = new Uint8Array(await r.arrayBuffer());
+    else { const b64 = (await import('../models/photo_appeal_fp16.b64.js')).default; bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
+    session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] });
   }
   return session;
 }
