@@ -35,3 +35,5 @@ Photo appeal (Pawpularity, 9,912 photos), 5-fold CV, MobileNetV3-Large embedding
 
 Picking the more popular of two photos: 64.5% of random pairs, 74% when scores differ by 20+ points, 79% at 30+.
 Known weakness: predictions shrink toward the middle (top-decile photos average 85 but are predicted 46), so we use the score to rank photos, not as an absolute number.
+
+Browser model: `web/models/photo_appeal_fp16.onnx` (8.4 MB, MobileNetV3 + ridge head, fp16 weights). Matches the fp32 model on 400 real photos (Spearman 0.9999). int8 dynamic quantization was rejected (Spearman 0.72).
