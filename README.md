@@ -37,3 +37,17 @@ Picking the more popular of two photos: 64.5% of random pairs, 74% when scores d
 Known weakness: predictions shrink toward the middle (top-decile photos average 85 but are predicted 46), so we use the score to rank photos, not as an absolute number.
 
 Browser model: `web/models/photo_appeal_fp16.onnx` (8.4 MB, MobileNetV3 + ridge head, fp16 weights). Matches the fp32 model on 400 real photos (Spearman 0.9999). int8 dynamic quantization was rejected (Spearman 0.72).
+
+Campaign success (DonorsChoose, 871k projects 2013-2018). Trained on projects posted before 2017, tested on 2017-2018 (248k):
+
+| Model | AUC | Brier |
+|---|---|---|
+| Always predict "funded" | 0.500 | 0.147 |
+| Logistic, goal size only | 0.694 | 0.136 |
+| LightGBM, transferable features (goal, creator's prior campaigns, text lengths, timing) | 0.713 | 0.135 |
+| LightGBM, all features incl. school subject/grade | 0.735 | 0.131 |
+
+The app uses the transferable model, since pet campaigns have the same fields. Goal size matters most: 97% of goals under $200 were funded vs 59% over $1,500.
+Known issues: it under-predicts by about 5-10 points on 2017-2018 because the overall funded rate rose from 77% to 83%; and the transfer from classroom projects to pet appeals is an assumption we can't test without real pet campaign data.
+
+Donation sizes (466k sampled gifts): median $25, 75th percentile $50; $25 and $50 are the most common amounts (20% and 17% of gifts). Used to set the ask ladder.
