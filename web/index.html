@@ -18,7 +18,8 @@
   <section class="card">
     <h2>1. Photos</h2>
     <p class="hint">Add up to 6 photos. The photo model ranks them by predicted appeal and picks the cover.</p>
-    <input type="file" id="photos" accept="image/*" multiple>
+    <div class="row"><input type="file" id="photos" accept="image/*" multiple><button type="button" id="samples">Try sample photos</button></div>
+    <p class="hint">Sample photos come from the PetFinder.my Pawpularity competition data.</p>
     <div id="photoStatus" class="hint"></div>
     <div id="photoGrid" class="grid"></div>
   </section>

@@ -1,16 +1,27 @@
 import { predictProba } from './trees.js';
 
 // ---------- Editable cost assumptions (MYR). Documented in the writeup; rescuers can change them. ----------
+// Sources: SPCA Selangor clinic price list (spca.org.my/what-we-do/spay-neuter, checked 2026-12-16):
+//   sterilization cat RM120 / dog RM180, vaccination RM50, deworming RM5.
+// iMoney "Guide to pet expenses in Malaysia" (1 Jul 2025): consultation from RM35, food + litter RM50-200 a month.
+// The Star (19 Jun 2024): surgery for serious cases RM500-1,000. Minor-injury figure is our estimate.
 export const COSTS = {
-  weeklyFood: { dog: { 1: 15, 2: 25, 3: 35, 4: 45 }, cat: 15 },   // by size for dogs
-  weeklyOther: 10,                                                  // litter, shampoo, flea control
-  vaccination: 80, deworming: 20,
-  sterilization: { dog: 250, cat: 150 },
-  treatment: { 2: 300, 3: 900 },                                    // minor / serious injury
+  weeklyFood: { dog: { 1: 15, 2: 25, 3: 35, 4: 45 }, cat: 15 },   // food + litter/supplies, within iMoney's RM50-200/month
+  weeklyOther: 0,
+  consult: 35,                                                      // one vet visit, added to any vet milestone
+  vaccination: 100,                                                 // two shots at SPCA's RM50
+  deworming: 5,
+  sterilization: { dog: 180, cat: 120 },
+  treatment: { 2: 250, 3: 750 },                                    // minor (estimate) / serious (midpoint of RM500-1,000)
   // The campaign model was trained on US goals. We transfer goals in units of "typical gifts", not exchange rate:
   // DonorsChoose median gift is $25; we assume a typical Malaysian online pet donation of RM30 (editable).
   typicalGiftUsd: 25, typicalGiftMyr: 30,
 };
+export const COST_SOURCES = [
+  ['SPCA Selangor clinic prices', 'https://www.spca.org.my/what-we-do/spay-neuter/'],
+  ['iMoney: guide to pet expenses in Malaysia (2025)', 'https://www.imoney.my/articles/guide-to-pet-expenses-malaysia'],
+  ['The Star: pet care can go up to thousands of ringgit (2024)', 'https://www.thestar.com.my/news/nation/2024/06/19/pet-care-can-go-up-to-thousands-of-ringgit'],
+];
 const TARGET_P = 0.85;               // each milestone should have >= this estimated chance to fully fund
 const STATES = { 41336: 'Johor', 41325: 'Kedah', 41367: 'Kelantan', 41401: 'Kuala Lumpur', 41415: 'Labuan', 41324: 'Melaka', 41332: 'Negeri Sembilan', 41335: 'Pahang', 41330: 'Perak', 41380: 'Perlis', 41327: 'Pulau Pinang', 41345: 'Sabah', 41342: 'Sarawak', 41326: 'Selangor', 41361: 'Terengganu' };
 
@@ -70,6 +81,11 @@ function photoTips(st) {
 }
 
 const state = { photos: [] };
+async function loadSamples() {
+  const names = ['sample1.jpg', 'sample2.jpg', 'sample3.jpg'];
+  const files = await Promise.all(names.map(async n => new File([await (await fetch('samples/' + n)).blob()], n, { type: 'image/jpeg' })));
+  return onPhotos({ target: { files } });
+}
 async function onPhotos(e) {
   const files = [...e.target.files].slice(0, 6);
   if (!files.length) return;
@@ -125,6 +141,7 @@ function careItems(o, days) {
   if (o.Health > 1) items.push({ label: o.Health === 3 ? 'Treatment for serious injury' : 'Treatment for minor injury', cost: COSTS.treatment[o.Health], urgent: true });
   if (o.Vaccinated !== 1) items.push({ label: 'Vaccinations', cost: COSTS.vaccination, urgent: true });
   if (o.Dewormed !== 1) items.push({ label: 'Deworming', cost: COSTS.deworming, urgent: true });
+  if (items.length) items.unshift({ label: 'Vet consultation', cost: COSTS.consult, urgent: true });
   if (o.Sterilized !== 1 && o.Age >= 5) items.push({ label: 'Sterilization', cost: COSTS.sterilization[dog ? 'dog' : 'cat'] });
   const weekly = (dog ? COSTS.weeklyFood.dog[o.MaturitySize] : COSTS.weeklyFood.cat) + COSTS.weeklyOther;
   const weeks = Math.max(1, Math.round(days / 7));
@@ -171,13 +188,13 @@ async function planMilestones(need, o, text) {
   const total = need.items.reduce((s, i) => s + i.cost, 0);
   return { milestones: out, total, pSingle: await pSuccess(total, o, text) };
 }
-function askLadder(need) {
+function askLadder(need, o) {
   const w = need.weekly;
   return [
     { amt: Math.round(w), what: '1 week of food and care' },
-    { amt: COSTS.vaccination + COSTS.deworming, what: 'vaccinations and deworming' },
+    { amt: COSTS.consult + COSTS.vaccination + COSTS.deworming, what: 'a vet visit with vaccinations and deworming' },
     { amt: Math.round(w * 4), what: 'a month of care' },
-    { amt: Math.round(w * 4 + 150), what: 'a month of care plus a vet visit' },
+    { amt: Math.round(w * 4 + (o.Type === 1 ? COSTS.sterilization.dog : COSTS.sterilization.cat)), what: 'a month of care plus sterilization' },
   ];
 }
 
@@ -190,7 +207,7 @@ async function onBuild(e) {
   const need = careItems(o, wait.days);
   const text = appealText(o, need, need.weeks);
   const plan = await planMilestones(need, o, text);
-  const ladder = askLadder(need);
+  const ladder = askLadder(need, o);
   const labels = ['Same day', '1-7 days', '8-30 days', '31-90 days', '100+ days'];
   $('#results').hidden = false;
   $('#insights').innerHTML = `
@@ -200,6 +217,10 @@ async function onBuild(e) {
     <p>One goal of ${rm(plan.total)} has an estimated <b>${(plan.pSingle * 100).toFixed(0)}%</b> chance to fully fund.
        Split into ${plan.milestones.length} milestone${plan.milestones.length > 1 ? 's' : ''}, each has <b>${(Math.min(...plan.milestones.map(m => m.p)) * 100).toFixed(0)}%</b> or better:</p>
     <ol class="ms">${plan.milestones.map(m => `<li><b>${rm(m.goal)}</b> ${esc(m.label)} <small>${(m.p * 100).toFixed(0)}% chance</small></li>`).join('')}</ol>
+    <details class="costs"><summary>Cost assumptions and sources</summary>
+      <ul>${need.items.filter(i => !i.week).map(i => `<li>${esc(i.label)}: ${rm(i.cost)}</li>`).join('')}
+      <li>Food and supplies: ${rm(need.weekly)} a week</li></ul>
+      <p>${COST_SOURCES.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p></details>
     <button class="primary" id="viewCampaign">Preview campaign page</button>`;
   const cover = state.photos[0] ? await thumb(state.photos[0].bmp) : null;
   state.campaign = { o: { name: o.name, Type: o.Type, State: o.State, payLink: o.payLink || '' }, text, plan, ladder, cover };
@@ -266,6 +287,7 @@ function alertMsg(t) { const p = $('#shareMsg'); if (p) p.textContent = t; }
 // ---------- Boot ----------
 $('#stateSel').innerHTML = Object.entries(STATES).map(([k, v]) => `<option value="${k}" ${k === '41326' ? 'selected' : ''}>${v}</option>`).join('');
 $('#photos').addEventListener('change', onPhotos);
+$('#samples').addEventListener('click', loadSamples);
 $('#petForm').addEventListener('submit', onBuild);
 if (location.hash.startsWith('#c=')) {
   try { showCampaign(dec(location.hash.slice(3)), true); } catch { $('#formError').textContent = 'That campaign link looks broken.'; }

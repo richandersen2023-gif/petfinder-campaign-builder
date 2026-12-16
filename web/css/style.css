@@ -21,3 +21,4 @@ button.primary{background:var(--brand);color:#fff;border-color:var(--brand);font
 .ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}.ladder button{display:flex;flex-direction:column}.ladder small{font-weight:400;opacity:.85}
 .row{display:flex;gap:10px}dialog{border:none;border-radius:14px;max-width:420px}menu{display:flex;gap:10px;justify-content:flex-end;padding:0}
 .testmode{background:#eef3ff;padding:8px;border-radius:8px;font-size:14px}.foot{max-width:880px;margin:20px auto;padding:0 16px 30px;color:var(--muted);font-size:12px}
+.row{flex-wrap:wrap;align-items:center}.costs{margin:12px 0;font-size:14px}.costs a{color:var(--brand)}
