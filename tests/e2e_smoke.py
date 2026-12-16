@@ -10,7 +10,7 @@ try:
         b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         pg = b.new_page(viewport={"width": 900, "height": 1400})
         pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: errors.append(str(e)))
-        pg.goto("http://localhost:8765/"); pg.click("#samples") if not photos else pg.set_input_files("#photos", photos)
+        pg.goto(os.environ.get("BASE","http://localhost:8765/")); pg.click("#samples") if not photos else pg.set_input_files("#photos", photos)
         pg.wait_for_function("document.querySelector('#photoStatus').textContent.startsWith('Ranked') || document.querySelector('#photoStatus').textContent.includes('could not')", timeout=90000)
         print("photos:", pg.inner_text("#photoStatus")); print([c[:80] for c in pg.locator("#photoGrid figcaption").all_inner_texts()])
         pg.screenshot(path=f"{shots}/1_photos.png", full_page=True)
@@ -28,7 +28,7 @@ try:
         print("share link length:", len(link))
         p2 = b.new_page(); p2.on("pageerror", lambda e: errors.append(str(e))); p2.goto(link); p2.wait_for_selector(".camp", timeout=10000)
         print("shared page title:", p2.inner_text(".camp h1"), "| builder hidden:", p2.evaluate("document.querySelector('#builder').hidden"))
-        p3 = b.new_page(); p3.goto("http://localhost:8765/#c=garbage"); p3.wait_for_timeout(500); print("broken link msg:", p3.inner_text("#formError"))
+        p3 = b.new_page(); p3.goto(os.environ.get("BASE","http://localhost:8765/")+"#c=garbage"); p3.wait_for_timeout(500); print("broken link msg:", p3.inner_text("#formError"))
         b.close()
 finally:
     srv.terminate()
