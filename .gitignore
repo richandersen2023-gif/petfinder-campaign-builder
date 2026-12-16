@@ -4,3 +4,4 @@ __pycache__/
 .ipynb_checkpoints/
 *.onnx.tmp
 web/models/*.b64.js
+!web/samples/*.jpg
