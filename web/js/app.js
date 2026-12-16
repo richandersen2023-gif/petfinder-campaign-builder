@@ -206,7 +206,7 @@ async function onBuild(e) {
   if (err) { if (!o.name) $('input[name=name]').focus(); return; }
   const btn = $('#buildBtn'); btn.disabled = true; btn.textContent = 'Building...';
   try { await build(o); } catch (e) { console.error(e); $('#formError').textContent = 'Something went wrong building the campaign. Please try again.'; }
-  finally { btn.disabled = false; btn.textContent = 'Build campaign'; }
+  finally { btn.disabled = false; btn.textContent = 'Build campaign: run the models'; }
 }
 async function build(o) {
   const wait = await adoptionWait(o);
@@ -228,7 +228,7 @@ async function build(o) {
       <ul>${need.items.filter(i => !i.week).map(i => `<li>${esc(i.label)}: ${rm(i.cost)}</li>`).join('')}
       <li>Food and supplies: ${rm(need.weekly)} a week</li></ul>
       <p>${COST_SOURCES.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p></details>
-    <button class="primary" id="viewCampaign">Preview campaign page</button>`;
+    <h2>4. See the donor page</h2><p class="hint">This is the page you share. Donors pick an amount; in this demo, donations are simulated.</p><button class="primary" id="viewCampaign">Open the donor page</button>`;
   const cover = state.photos[0] ? await thumb(state.photos[0].bmp) : null;
   state.campaign = { o: { name: o.name, Type: o.Type, State: o.State, payLink: o.payLink || '' }, text, plan, ladder, cover };
   $('#viewCampaign').onclick = () => showCampaign(state.campaign, false);
