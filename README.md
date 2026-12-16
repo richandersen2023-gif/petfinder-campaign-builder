@@ -51,3 +51,23 @@ The app uses the transferable model, since pet campaigns have the same fields. G
 Known issues: it under-predicts by about 5-10 points on 2017-2018 because the overall funded rate rose from 77% to 83%; and the transfer from classroom projects to pet appeals is an assumption we can't test without real pet campaign data.
 
 Donation sizes (466k sampled gifts): median $25, 75th percentile $50; $25 and $50 are the most common amounts (20% and 17% of gifts). Used to set the ask ladder.
+
+## Engagement game and bot filtering
+On the donor page, visitors pick the cuter of two shelter photos. After 8 picks a logistic bot detector
+(`src/models/bot_detector.py`, `web/models/bot_detector.json`) scores the session from think time, timing
+regularity, pointer path, side bias and agreement with the photo model. Verified sessions unlock RM0.10 per vote
+from a (simulated) sponsor; flagged sessions unlock nothing. Caps bound the damage of any bot that slips through:
+RM2 per device per day, RM200 sponsor pool.
+
+Validation is on simulated sessions (no real labelled bot traffic exists yet), so the honest test is
+leave-one-bot-family-out: train without one bot type and test on it.
+
+| Held-out bot family | Simple rule recall | Logistic recall | LightGBM recall | Humans wrongly flagged (logistic) |
+|---|---|---|---|---|
+| Scripted fixed-interval | 99.5% | 100% | 100% | 0.1% |
+| Random delays | 30% | 100% | 100% | 0.1% |
+| Headless bot faking mouse + timing | 10% | 63% | 0% | 0.1% |
+| Paid click farm | 0% | 45% | 7% | 0.0% |
+
+LightGBM is perfect in-distribution but collapses on bot types it hasn't seen, so we ship the logistic model.
+Phone taps have no pointer path, so for touch sessions the two pointer features are imputed with typical human values.

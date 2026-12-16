@@ -1,4 +1,5 @@
 import { predictProba } from './trees.js';
+import { mountGame } from './game.js';
 
 // ---------- Editable cost assumptions (MYR). Documented in the writeup; rescuers can change them. ----------
 // Sources: SPCA Selangor clinic price list (spca.org.my/what-we-do/spay-neuter, checked 2026-12-16):
@@ -260,6 +261,7 @@ function showCampaign(c, shared) {
       <div class="progress"><i style="width:${Math.min(100, active.got / active.goal * 100).toFixed(0)}%"></i></div>
       <p class="hint">${rm(active.got)} of ${rm(active.goal)} · milestone ${ms.indexOf(active) + 1} of ${ms.length} · ${rm(raised)} raised in total</p>
       <div class="ladder">${c.ladder.map((a, i) => `<button class="${i === 1 ? 'primary' : ''}" data-amt="${a.amt}">${rm(a.amt)}<small>${esc(a.what)}</small></button>`).join('')}</div>
+      <div id="game" class="game"></div>
       <div class="row"><button id="share">Copy share link</button>${shared ? '' : '<button id="back">Back to builder</button>'}</div>
       <p class="hint" id="shareMsg"></p>
     </article>`;
@@ -270,6 +272,12 @@ function showCampaign(c, shared) {
     catch { $('#shareMsg').textContent = url; }
   };
   if (!shared) $('#back').onclick = () => { el.hidden = true; };
+  mountGame($('#game'), { petName: c.o.name, store, onUnlock: credit => {
+    if (!credit) return;
+    const k = raisedKey(c); store.set(k, store.get(k) + credit);
+    const total = store.get(k), hint = el.querySelector('.camp .hint');
+    if (hint) hint.textContent = hint.textContent.replace(/RM[\d,.]+ raised in total/, rm(total) + ' raised in total');
+  } }).catch(e => { console.error(e); $('#game').textContent = ''; });
   el.scrollIntoView({ behavior: 'smooth' });
 }
 let lastGift = 0;

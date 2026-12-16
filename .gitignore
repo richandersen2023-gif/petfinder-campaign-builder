@@ -5,3 +5,4 @@ __pycache__/
 *.onnx.tmp
 web/models/*.b64.js
 !web/samples/*.jpg
+!web/game/*.jpg

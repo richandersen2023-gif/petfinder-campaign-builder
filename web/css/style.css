@@ -22,3 +22,4 @@ button.primary{background:var(--brand);color:#fff;border-color:var(--brand);font
 .row{display:flex;gap:10px}dialog{border:none;border-radius:14px;max-width:420px}menu{display:flex;gap:10px;justify-content:flex-end;padding:0}
 .testmode{background:#eef3ff;padding:8px;border-radius:8px;font-size:14px}.foot{max-width:880px;margin:20px auto;padding:0 16px 30px;color:var(--muted);font-size:12px}
 .row{flex-wrap:wrap;align-items:center}.costs{margin:12px 0;font-size:14px}.costs a{color:var(--brand)}
+.game{border-top:1px solid var(--line);margin-top:16px;padding-top:8px}.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pick{padding:0;overflow:hidden}.pick img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.small{font-size:13px;padding:6px 10px}
