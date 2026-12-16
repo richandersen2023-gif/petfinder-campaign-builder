@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawFund Campaign Builder</title>
+<meta name="claude:search" content="A fundraising campaign builder for rescue pets. Upload pet photos and details; in-browser models rank the photos, estimate time and cost of care until adoption, and split the need into fundable milestones with a donation page. Orange and cream form-style web app.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐾</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">🐾 PawFund <span>Campaign Builder</span></div>
+  <div class="tag">Turn one rescue pet into a fundable campaign in under a minute. All models run on your device.</div>
+</header>
+
+<main id="builder">
+  <section class="card">
+    <h2>1. Photos</h2>
+    <p class="hint">Add up to 6 photos. The photo model ranks them by predicted appeal and picks the cover.</p>
+    <input type="file" id="photos" accept="image/*" multiple>
+    <div id="photoStatus" class="hint"></div>
+    <div id="photoGrid" class="grid"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. About the pet</h2>
+    <form id="petForm" class="form">
+      <label>Name <input name="name" required maxlength="40" placeholder="e.g. Milo"></label>
+      <label>Type <select name="Type"><option value="1">Dog</option><option value="2">Cat</option></select></label>
+      <label>Age (months) <input name="Age" type="number" min="0" max="240" value="6" required></label>
+      <label>Sex <select name="Gender"><option value="1">Male</option><option value="2">Female</option></select></label>
+      <label>Size when grown <select name="MaturitySize"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></label>
+      <label>Fur <select name="FurLength"><option value="1">Short</option><option value="2">Medium</option><option value="3">Long</option></select></label>
+      <label>Mixed breed? <select name="mixed_breed"><option value="1">Yes</option><option value="0">No</option></select></label>
+      <label>Vaccinated <select name="Vaccinated"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select></label>
+      <label>Dewormed <select name="Dewormed"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select></label>
+      <label>Sterilized <select name="Sterilized"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select></label>
+      <label>Health <select name="Health"><option value="1">Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></label>
+      <label>State <select name="State" id="stateSel"></select></label>
+      <label>Adoption fee (RM) <input name="Fee" type="number" min="0" max="3000" value="0"></label>
+      <label>Campaigns you've run before <input name="prior" type="number" min="0" max="500" value="0"></label>
+      <label class="wide">Story (a few sentences) <textarea name="story" rows="4" maxlength="2000" placeholder="Found near a market in Petaling Jaya, very gentle, loves belly rubs..."></textarea></label>
+      <label class="wide">Your donation link (optional) <input name="payLink" type="url" placeholder="https://toyyibpay.com/your-shelter or PayPal / Stripe link"></label>
+      <button type="submit" class="primary wide">Build campaign</button>
+    </form>
+    <div id="formError" class="error"></div>
+  </section>
+
+  <section class="card" id="results" hidden>
+    <h2>3. What the models say</h2>
+    <div id="insights"></div>
+  </section>
+</main>
+
+<section id="campaign" hidden></section>
+
+<dialog id="checkout">
+  <form method="dialog" id="checkoutForm">
+    <h3>Donate <span id="coAmount"></span></h3>
+    <p class="testmode">TEST MODE: no money moves. In production this sends you to the rescuer's own payment link, so PawFund never holds funds.</p>
+    <div id="coLink"></div>
+    <menu><button value="cancel">Cancel</button><button value="ok" class="primary" id="coConfirm">Simulate donation</button></menu>
+  </form>
+</dialog>
+
+<footer class="foot">Models: photo appeal (Pawpularity, MobileNetV3), adoption wait (PetFinder.my Adoption Prediction, LightGBM), campaign success (DonorsChoose, LightGBM). Cost estimates are editable assumptions. Entry for the Kaggle PetFinder.my AI Fur Good hackathon.</footer>
+
+<script src="vendor/ort.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
